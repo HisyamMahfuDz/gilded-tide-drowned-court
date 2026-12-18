@@ -1,5 +1,9 @@
 # Gilded Tide — Duel of the Drowned Court
 
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/HisyamMahfuDz/gilded-tide-drowned-court/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/HisyamMahfuDz/gilded-tide-drowned-court/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+
 A complete, original three-lane card battler that plays offline in a desktop
 browser. You are the heir of a sunken court; the Usurper holds the gilded
 throne. Command four factions across three terrain lanes, bend the tide with
