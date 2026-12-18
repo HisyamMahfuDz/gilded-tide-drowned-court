@@ -9,10 +9,19 @@ browser. You are the heir of a sunken court; the Usurper holds the gilded
 throne. Command four factions across three terrain lanes, bend the tide with
 spells and keywords, complete quests, and draft relics between duels.
 
-![Cover — mid-duel, all three lanes contested](screenshots/1-cover.jpg)
+**Systems at a glance:** three terrain lanes (Pearl Steps / Kelp Shallows /
+Ember Vent) each buffing its faction · four factions (Pearl Court, Kelp Pact,
+Abyss Choir, Ember Reef) with procedurally painted SVG card art · keywords
+Guard, Pierce, Anchor, Surge, Tidecall, Mend, Draw · live combat forecast per
+lane before you commit · combo meter (play 3 cards → +3 armor) · three quests
+per duel · relic draft 1-of-3 between duels that carries into the next match ·
+opponent AI with difficulty tiers · synthesized audio, pause/help/restart,
+keyboard (1–6, Q/W/E, Space) + mouse, persistent progress.
+
+![Cover — mid-duel, card selected, forecast live](screenshots/1-cover.jpg)
 ![Title screen](screenshots/2-title.jpg)
-![Victory](screenshots/3-win.jpg)
-![Defeat](screenshots/4-loss.jpg)
+![Combat resolving lane by lane, damage floating](screenshots/3-combat.jpg)
+![Relic draft — choose 1 of 3](screenshots/4-draft.jpg)
 
 ## Play
 

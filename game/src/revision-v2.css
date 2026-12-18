@@ -1,0 +1,83 @@
+/* Gilded Tide revision v2 — readability, hierarchy, mana, victory modal.
+   Loaded after table-styles.css; overrides only, no layout rewrites. */
+
+/* --- card art: SVG fills the art box, suit label stays legible --- */
+.art-v2 { position: relative; overflow: hidden; border-radius: 10px; }
+.art-v2 svg { display: block; width: 100%; height: 100%; min-height: 54px; }
+.art-v2 .art-name {
+  position: absolute; right: 6px; bottom: 4px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: #fff8e6; text-shadow: 0 1px 3px #000c;
+}
+
+/* --- readability floors (Claude: effect ≥12px, name ≥14px, panels ≥13px) --- */
+.card-text { font-size: 12.5px !important; line-height: 1.35 !important; }
+.u-name, .hand-card .u-name { font-size: 14.5px !important; line-height: 1.15 !important; }
+.rail .panel, .rail.right .panel, .fc-row, .deck-row { font-size: 13px !important; }
+.log .panel, .panel.log { font-size: 13px !important; line-height: 1.45 !important; }
+.forecast-strip { font-size: 13.5px !important; font-weight: 700; }
+.fc-total { font-size: 13.5px !important; font-weight: 800; }
+.kw { font-size: 11.5px !important; }
+.atk, .hp { font-size: 16px !important; font-weight: 800; }
+.cost { font-size: 15px !important; font-weight: 800; }
+
+/* --- hierarchy: foe units recede, yours pop, battle line per lane --- */
+.unit.enemy { filter: saturate(.72) brightness(.82); }
+.unit.player { filter: saturate(1.12) brightness(1.05); }
+.lane { position: relative; }
+.lane .slots.enemy-slots { border-bottom: 2px dashed #ffd98a66; padding-bottom: 6px; }
+.lane .slots:not(.enemy-slots) { border-top: 2px dashed #7fe0a855; padding-top: 6px; }
+.hand-card { transition: transform .16s ease, box-shadow .16s ease; }
+.hand-card:hover { transform: translateY(-6px); }
+.lane:has(.slots:hover) { box-shadow: inset 0 0 0 2px #ffd98a88, 0 0 18px #ffd98a33; }
+
+/* forecast numbers: damage to foe reads green, damage to you reads red */
+.fc-row .bad, .forecast-strip .bad { color: #ff7a6b !important; font-weight: 800; }
+.fc-total { color: #a8ffc9; }
+
+/* --- mana: prominent bar, hint shrinks to a thin strip --- */
+.mana { font-size: 17px !important; font-weight: 800; position: relative; z-index: 3; }
+.panel.combo { margin-bottom: 10px; }
+.crystals { font-size: 19px !important; letter-spacing: 3px; margin: 2px 0 4px; }
+
+/* --- relics / quests compact so the board breathes --- */
+.relic { font-size: 12.5px !important; line-height: 1.3 !important; }
+.quest { font-size: 12.5px !important; line-height: 1.3 !important; }
+
+/* --- floating combat numbers --- */
+.float-num {
+  position: absolute; z-index: 30; pointer-events: none;
+  font-size: 30px; font-weight: 900; letter-spacing: .02em;
+  text-shadow: 0 2px 0 #000a, 0 0 14px #0008;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  animation: float-rise 1.6s ease-out forwards;
+}
+.float-num.hurt { color: #ff8a75; }
+.float-num.crit { color: #ffd166; font-size: 36px; }
+.float-num.buff { color: #8affc1; font-size: 24px; }
+@keyframes float-rise {
+  0% { opacity: 0; margin-top: 14px; }
+  18% { opacity: 1; }
+  100% { opacity: 1; margin-top: -16px; }
+}
+.lane-flash { box-shadow: inset 0 0 0 2px #ffd166aa, 0 0 26px #ffd16644 !important; }
+
+/* --- victory / end modal: smaller, translucent, board stays visible --- */
+.overlay { background: rgba(4, 18, 28, .42) !important; }
+.overlay .panel-card, .overlay .panel-card.wide {
+  max-width: 640px !important;
+  background: linear-gradient(160deg, rgba(10, 52, 72, .92), rgba(6, 34, 52, .88)) !important;
+  border: 2px solid #ffd98a !important;
+  box-shadow: 0 0 42px #ffd98a55, 0 18px 50px #000a !important;
+}
+.overlay .end-glyph { color: #ffd98a; text-shadow: 0 0 22px #ffd98aaa; }
+.end-stats { font-size: 14px !important; }
+
+/* relic draft choices read as a real pick-1-of-3 */
+.reward-row { gap: 14px; }
+.reward {
+  border: 2px solid #ffd98a77 !important;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.reward:hover { transform: translateY(-5px); box-shadow: 0 10px 26px #0009, 0 0 18px #ffd98a44; }
+.reward-icon { font-size: 34px !important; }
