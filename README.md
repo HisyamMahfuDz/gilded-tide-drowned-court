@@ -1,0 +1,55 @@
+# Gilded Tide — Duel of the Drowned Court
+
+A complete, original three-lane card battler that plays offline in a desktop
+browser. You are the heir of a sunken court; the Usurper holds the gilded
+throne. Command four factions across three terrain lanes, bend the tide with
+spells and keywords, complete quests, and draft relics between duels.
+
+![Cover — mid-duel, all three lanes contested](screenshots/1-cover.jpg)
+![Title screen](screenshots/2-title.jpg)
+![Victory](screenshots/3-win.jpg)
+![Defeat](screenshots/4-loss.jpg)
+
+## Play
+
+Open `game/index.html` in desktop Chrome (or serve `game/` with any static
+server). No network, no build step, no dependencies.
+
+- **Mouse:** click a hand card, then click a lane. END TURN resolves combat.
+- **Keyboard:** `1`–`6` select a card, `Q`/`W`/`E` play it to a lane,
+  `Space` end turn, `H` help, `M` mute, `R` restart, `Esc` pause.
+- `?seed=N` makes the shuffle deterministic; `?shot=cover|title|win|loss`
+  stages the screenshot states through the game's own functions.
+
+## Systems
+
+- **30 unique cards, 4 factions** (Pearl Court ◉, Kelp Pact ♣, Abyss Choir ☾,
+  Ember Reef ◆), 30-card decks, mana that grows each turn, 7-card hand cap.
+- **3 terrain lanes:** Pearl Steps (+1 HP for Pearl), Kelp Shallows (+1 ATK
+  for Kelp), Ember Vent (Pierce for Ember). Two units per lane side.
+- **Keywords:** Guard, Pierce, Surge, Anchor, Mend, Tidecall, Draw, Rally,
+  plus targeted and board-wide spells.
+- **Combat forecast** per lane before you commit, a **combo meter**
+  (3 cards in a turn = +3 armor), **3 quests** with live rewards, and a
+  **relic draft** (pick 1 of 3) carried into the next duel.
+- **Opponent AI** that scores every legal play, presses your weakest lane,
+  and holds board-clears for wide boards. Three difficulties.
+- Title / help / pause / reward / win / loss screens, synthesized WebAudio
+  sound (mutable), and localStorage court record (wins, losses, best score).
+
+## Layout
+
+- `main.ts` — program/v1 dossier generator (Node 22), uses the kit vendor file
+- `vendor/makefun-game.ts` — copied from the competition kit, unchanged
+- `game/` — the static game (`index.html` + `src/` modules: cards-catalog,
+  lane-combat, opponent-ai, relics-and-quests, render-table,
+  input-keyboard-mouse, audio-synth, save-progress, main-game)
+- `screenshots/` — four real renders of the game
+
+Built for the make.fun bounty
+[best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
+Referral code: 0a6j83jv
+
+## License
+
+MIT — see [LICENSE](LICENSE).
