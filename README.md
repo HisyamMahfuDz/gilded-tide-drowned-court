@@ -31,8 +31,11 @@ server). No network, no build step, no dependencies.
 - **Mouse:** click a hand card, then click a lane. END TURN resolves combat.
 - **Keyboard:** `1`–`6` select a card, `Q`/`W`/`E` play it to a lane,
   `Space` end turn, `H` help, `M` mute, `R` restart, `Esc` pause.
-- `?seed=N` makes the shuffle deterministic; `?shot=cover|title|win|loss`
-  stages the screenshot states through the game's own functions.
+- `?seed=N` makes the shuffle deterministic. The screenshots above are
+  consecutive moments of one real played match (seed 2, Calm Tide):
+  title → turn 4 with The Drowned Queen selected → turn 5 combat with
+  floating damage from the resolved events → the relic draft after
+  the turn-6 victory.
 
 ## Systems
 
@@ -56,7 +59,8 @@ server). No network, no build step, no dependencies.
 - `vendor/makefun-game.ts` — copied from the competition kit, unchanged
 - `game/` — the static game (`index.html` + `src/` modules: cards-catalog,
   lane-combat, opponent-ai, relics-and-quests, render-table,
-  input-keyboard-mouse, audio-synth, save-progress, main-game)
+  input-keyboard-mouse, audio-synth, save-progress, main-game,
+  revision-v2/v3 art + combat-feedback layers)
 - `screenshots/` — four real renders of the game
 
 Built for the make.fun bounty

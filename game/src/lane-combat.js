@@ -53,20 +53,23 @@ GT.combat = {
             const ti = this.frontIndex(lane[foe]), target = lane[foe][ti];
             const dealt = Math.min(dmg, target.hp);
             target.hp -= dealt; dmg -= dealt;
-            events.push({type:"hit", lane:i, side, target:target.name, amount:dealt});
+            events.push({type:"hit", lane:i, side, target:target.name, targetUid:target.uid, amount:dealt});
             log(`${unit.name} hits ${target.name} for ${dealt} in ${GT.LANES[i].name}.`);
             if (target.hp <= 0) {
-              lane[foe].splice(ti,1); state[foe+"Discard"].push(target.id);
+              lane[foe].splice(ti,1); if (!["tide-mote","dusk-shade"].includes(target.id)) state[foe+"Discard"].push(target.id);
               state.stats[side+"Kills"]++;
-              events.push({type:"death", lane:i, name:target.name});
+              events.push({type:"death", lane:i, side, name:target.name});
               log(`${target.name} is dragged under.`);
             }
             if (dmg > 0 && !this.hasPierce(unit, i)) dmg = 0;
           }
           if (dmg > 0) {
             const hero = state[foe], absorbed = Math.min(hero.armor, dmg);
+            // heroDamage counts damage actually dealt, not overkill,
+            // so end-screen stats reconcile with HP + armor removed.
+            const dealtToHero = absorbed + Math.min(dmg - absorbed, Math.max(0, hero.hp));
             hero.armor -= absorbed; hero.hp -= (dmg - absorbed);
-            if (side === "player") state.stats.heroDamage += dmg;
+            if (side === "player") state.stats.heroDamage += dealtToHero;
             events.push({type:"heroHit", lane:i, side, amount:dmg});
             log(`${unit.name} strikes the ${foe} hero for ${dmg}!`);
           }

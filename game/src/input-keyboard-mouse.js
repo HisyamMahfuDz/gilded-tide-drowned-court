@@ -12,7 +12,8 @@ GT.act = function (action, arg) {
   GT.audio.ensure();
   switch (action) {
     case "play": GT.audio.play("click"); GT.startMatch(); break;
-    case "difficulty": GT.difficulty = arg; GT.save.store({difficulty:arg}); GT.audio.play("click"); GT.render(); break;
+    case "difficulty": GT.difficulty = arg; GT.save.store({difficulty:arg}); GT.audio.play("click");
+      GT.state = GT.newMatch(arg, []); GT.state.screen = "title"; GT.render(); break;
     case "help": s.prevScreen = s.screen; s.screen = "help"; GT.render(); break;
     case "close-help": s.screen = s.prevScreen === "help" ? "title" : (s.prevScreen || "play"); GT.render(); break;
     case "pause": if (s.screen === "play") { s.screen = "pause"; GT.render(); } break;
@@ -69,13 +70,9 @@ GT.fitStage = function () {
     (wrap.clientHeight > wrap.clientWidth && !GT.portraitOk) ? "flex" : "none";
 };
 new ResizeObserver(() => GT.fitStage()).observe(document.body);
-// Boot: ?shot=cover|title|win|loss stages a real state for screenshots.
+// Boot on the title screen; PLAY starts a fresh seeded match.
 (function boot() {
-  const shot = new URLSearchParams(location.search).get("shot");
-  if (shot === "cover" || shot === "play") GT.state = GT.stageShot("cover");
-  else if (shot === "title" || shot === "start") GT.state = GT.stageShot("title");
-  else if (shot === "win" || shot === "end") GT.state = GT.stageShot("win");
-  else if (shot === "loss") GT.state = GT.stageShot("loss");
-  else { GT.state = GT.newMatch(GT.difficulty, []); GT.state.screen = "title"; }
+  GT.state = GT.newMatch(GT.difficulty, []);
+  GT.state.screen = "title";
   GT.render(); GT.fitStage();
 })();

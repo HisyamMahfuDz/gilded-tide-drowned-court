@@ -1,0 +1,83 @@
+/* Gilded Tide revision v3 — layout honesty pass.
+   Fixes from the Claude round-2 critique:
+   * Mana panel no longer overlaps the Combo meter: the left rail is
+     compacted so hero + hand + relics + quests + combo fit inside
+     the main row, and the footer keeps its own band.
+   * The right-edge gradient strip is toned down to a symmetric
+     vignette so screenshots read as one table, not a cropped page.
+   * Damage chips get a dark pill behind the number and stay up
+     ~1.8s; end/draft modals shift left so the centre and right
+     lanes stay visible behind them. */
+
+/* --- calmer backdrop, no bright strip on the right edge --- */
+#wrap {
+  background:
+    radial-gradient(1100px 620px at 50% -12%, #14586b55, transparent),
+    radial-gradient(900px 560px at 50% 112%, #5b3a7a44, transparent),
+    linear-gradient(165deg, #07293a, #04141d 62%, #081c2c) !important;
+}
+
+/* --- left rail compaction: everything fits, nothing spills --- */
+.rail { gap: 6px !important; overflow: hidden; }
+.rail .hero { padding: 6px 8px !important; }
+.rail .hero-face { width: 44px !important; height: 44px !important; font-size: 28px !important; }
+.rail .enemy-hand { padding: 4px 8px !important; }
+.rail .card-back { width: 22px !important; height: 30px !important; }
+.rail .panel { padding: 6px 9px !important; }
+.rail .panel h3 { margin-bottom: 3px !important; }
+.rail .relic, .rail .quest { margin: 3px 0 !important; gap: 6px !important; }
+.rail .relic span, .rail .quest span { font-size: 16px !important; }
+.rail .qbar { width: 128px !important; margin-top: 2px !important; }
+.panel.combo { margin-bottom: 0 !important; }
+.combo-pips i { width: 30px !important; height: 11px !important; }
+.panel.combo small { display: block; margin-top: 3px; color: #b9d9e2; font-size: 11.5px; }
+
+/* right rail breathes the same way so END TURN never crowds */
+.rail.right .panel.log p { margin: 2px 0 !important; }
+
+/* --- footer: mana band sits above the hand row, clear of rails --- */
+footer { height: 190px !important; }
+.mana {
+  align-self: stretch;
+  display: flex; flex-direction: column; justify-content: center;
+  border-top: 3px solid #54c8f0 !important;
+}
+.hand-card.selected { transform: translateY(-12px) !important; }
+
+/* --- damage chips: pill background, longer readable life --- */
+.float-chip {
+  background: rgba(3, 16, 26, .82);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 12px 3px;
+  font-size: 27px !important;
+  white-space: nowrap;
+  animation: float-chip-life 1.9s ease-out forwards !important;
+}
+.float-chip.crit { color: #ffd166; }
+.float-chip.hurt { color: #ff8a75; }
+.float-chip.death {
+  color: #d9c6ff; font-size: 17px !important; font-weight: 700;
+}
+@keyframes float-chip-life {
+  0% { opacity: 0; margin-top: 16px; }
+  12% { opacity: 1; }
+  78% { opacity: 1; margin-top: -10px; }
+  100% { opacity: 0; margin-top: -20px; }
+}
+
+/* --- end / draft modal: narrower, shifted off the centre lane --- */
+.overlay .panel-card.wide {
+  max-width: 580px !important;
+  transform: translateX(-218px);
+  padding: 20px 28px !important;
+}
+.overlay .end-glyph { font-size: 46px !important; }
+.end-stats { gap: 7px !important; margin: 12px 0 !important; }
+.reward { width: 168px !important; padding: 14px 10px !important; }
+
+/* selected card lane glow is unmistakable in a still frame */
+.lane.targetable {
+  border-color: #ffd98a !important;
+  box-shadow: inset 0 0 0 2px #ffd98a99, 0 0 22px #ffd98a44 !important;
+}

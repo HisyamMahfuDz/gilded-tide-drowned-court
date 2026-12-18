@@ -1,5 +1,5 @@
 // Gilded Tide — Duel of the Drowned Court. Core state, turn flow, staging.
-// Seeded RNG (?seed=) makes every match and screenshot reproducible.
+// Seeded RNG (?seed=) makes every match reproducible.
 window.GT = window.GT || {};
 const params = new URLSearchParams(location.search);
 let rngState = (parseInt(params.get("seed") || "7", 10) >>> 0) || 7;
@@ -89,26 +89,36 @@ GT.applyEffect = function (s, side, card, laneIdx) {
 GT.resolveSpell = function (s, side, card, laneIdx) {
   const foe = side === "player" ? "enemy" : "player";
   const bonus = side === "player" ? s.spellBonus : 0;
+  const bury = (li, unit) => {
+    s.lanes[li][foe] = s.lanes[li][foe].filter(x => x !== unit);
+    if (!["tide-mote","dusk-shade"].includes(unit.id)) s[foe+"Discard"].push(unit.id);
+    s.stats[side+"Kills"]++;
+    s.lastEvents.push({type:"death", lane:li, side, name:unit.name});
+  };
   const damageLane = (li, amount) => {
     const units = s.lanes[li][foe]; if (!units.length) return;
     const ti = GT.combat.frontIndex(units), target = units[ti];
+    const dealt = Math.min(amount, target.hp);
     target.hp -= amount; GT.log(s, `${card.name} blasts ${target.name} for ${amount}.`);
-    if (target.hp <= 0) { units.splice(ti,1); s[foe+"Discard"].push(target.id); s.stats[side+"Kills"]++; }
+    s.lastEvents.push({type:"hit", lane:li, side, target:target.name, targetUid:target.uid, amount:dealt});
+    if (target.hp <= 0) bury(li, target);
   };
   if (card.effect === "blast3") damageLane(laneIdx, 3 + bonus);
   if (card.effect === "blast4") damageLane(laneIdx, 4 + bonus);
   if (card.effect === "wave2" || card.effect === "wave3") {
     const amt = (card.effect === "wave2" ? 2 : 3) + bonus;
-    [0,1,2].forEach(li => { [...s.lanes[li][foe]].forEach(u => { u.hp -= amt;
-      if (u.hp <= 0) { s.lanes[li][foe] = s.lanes[li][foe].filter(x=>x!==u);
-        s[foe+"Discard"].push(u.id); s.stats[side+"Kills"]++; } }); });
+    [0,1,2].forEach(li => { [...s.lanes[li][foe]].forEach(u => {
+      const dealt = Math.min(amt, u.hp); u.hp -= amt;
+      s.lastEvents.push({type:"hit", lane:li, side, target:u.name, targetUid:u.uid, amount:dealt});
+      if (u.hp <= 0) bury(li, u); }); });
     GT.log(s, `${card.name} sweeps every lane for ${amt}.`);
   }
 };
 GT.updateQuests = function (s) {
   const held = s.lanes.filter(l => l.player.length).length;
   const vals = { "q-lanes": held, "q-slay": s.stats.playerKills, "q-face": s.stats.heroDamage };
-  s.quests.forEach(q => { q.progress = Math.min(q.goal, vals[q.id] || 0);
+  s.quests.forEach(q => { if (!q.done) q.progress = Math.min(q.goal, vals[q.id] || 0);
+    else q.progress = q.goal; // completed quests stay complete on the panel
     if (!q.done && q.progress >= q.goal) { q.done = true; s.score += 150;
       GT.log(s, `Quest complete: ${q.name} (${q.reward})`);
       if (q.id === "q-lanes") s.player.armor += 4;
@@ -117,8 +127,8 @@ GT.updateQuests = function (s) {
     } });
 };
 GT.checkEnd = function (s) {
-  if (s.enemy.hp <= 0) { s.screen = "win"; s.score += 500 + s.player.hp * 10; GT.audio.play("win"); return true; }
-  if (s.player.hp <= 0) { s.screen = "loss"; GT.audio.play("lose"); return true; }
+  if (s.enemy.hp <= 0) { s.screen = "win"; s.phase = "The throne is yours"; s.score += 500 + s.player.hp * 10; GT.audio.play("win"); return true; }
+  if (s.player.hp <= 0) { s.screen = "loss"; s.phase = "The tide takes you"; GT.audio.play("lose"); return true; }
   return false;
 };
 GT.endTurn = function (s) {
@@ -145,32 +155,6 @@ GT.offerReward = function (s) {
   const pool = GT.RELICS.filter(r => !s.relics.some(x => x.id === r.id));
   s.rewardChoices = GT.shuffle([...pool]).slice(0, 3);
   s.screen = "reward";
-};
-// ---- Screenshot staging: real state built through the game's own functions ----
-GT.stageShot = function (kind) {
-  const s = GT.newMatch("storm", ["brine-crown","pearl-aegis","ember-lens"]);
-  if (kind === "title") { s.screen = "title"; return s; }
-  const place = (side, id, lane) => { s.lanes[lane][side].push(GT.newUnit(GT.cardById(id), side, lane, s)); };
-  place("player","gilded-knight",0); place("player","pearl-lancer",0);
-  place("player","kelp-warden",1);  place("player","thorn-eel",1);
-  place("player","ember-crab",2);   place("player","cinder-phoenix",2);
-  place("enemy","choir-wraith",0);  place("enemy","grave-bell",0);
-  place("enemy","mire-stalker",1);  place("enemy","dusk-siren",1);
-  place("enemy","magma-golem",2);   place("enemy","reef-duelist",2);
-  s.lanes[0].player[0].hp = 4; s.lanes[1].enemy[0].hp = 2; s.lanes[2].player[1].hp = 3;
-  s.playerHand = ["drowned-queen","sunken-banner","kelp-bloom","court-oracle","vent-blast","kelp-sprite"];
-  s.enemyHand = ["void-leviathan","moon-tide","abyssal-grasp","ember-storm","ancient-tortoise"];
-  s.turn = 6; s.mana = 5; s.maxMana = 7; s.enemyMana = 4; s.enemyMaxMana = 7;
-  s.player.hp = 22; s.player.armor = 5; s.enemy.hp = 18; s.enemy.armor = 2;
-  s.combo = 2; s.stats = { playerKills:4, enemyKills:3, heroDamage:9, cardsPlayed:11 };
-  s.score = 640; s.phase = "Your move — combo x2 live";
-  GT.log(s, "Cinder Phoenix strikes the Usurper for 5!");
-  GT.log(s, "Quest near: Strike the Usurper 9/12.");
-  GT.log(s, "You play Thorn Eel → Kelp Shallows.");
-  GT.updateQuests(s);
-  if (kind === "win") { s.enemy.hp = 0; s.screen = "win"; s.score = 1240; }
-  if (kind === "loss") { s.player.hp = 0; s.screen = "loss"; s.score = 410; }
-  return s;
 };
 window.render_game_to_text = () => JSON.stringify({
   screen: GT.state.screen, turn: GT.state.turn, playerHp: GT.state.player.hp,

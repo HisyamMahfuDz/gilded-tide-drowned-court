@@ -1,6 +1,6 @@
-// Gilded Tide revision v2 — procedural card art, consistent staged states,
-// floating combat numbers. Written from the Claude critique brief:
-// every card gets its own motif, screenshots show real distinct states.
+// Gilded Tide revision v2 — procedural card art per card.
+// Written from the Claude critique brief: every card gets its own
+// seeded motif instead of one glyph per faction.
 (function () {
   "use strict";
 
@@ -185,109 +185,4 @@
       '</svg><span class="art-name">' + suit + "</span></div>";
   };
 
-  // ---------- consistent staged states for screenshots ----------
-  const priorStage = GT.stageShot;
-  function retune(s, patch) {
-    Object.assign(s, patch.top || {});
-    if (patch.player) Object.assign(s.player, patch.player);
-    if (patch.enemy) Object.assign(s.enemy, patch.enemy);
-    if (patch.stats) Object.assign(s.stats, patch.stats);
-    if (patch.log) s.log = patch.log;
-    return s;
-  }
-  GT.stageShot = function (kind) {
-    if (kind === "mid") {
-      const s = priorStage("cover");
-      return retune(s, {
-        top: { turn: 5, phase: "Your move — pick a lane", score: 640, selected: 2, mana: 6, maxMana: 7, combo: 1 },
-        player: { hp: 26, armor: 6 }, enemy: { hp: 24, armor: 4 },
-        stats: { playerKills: 3, enemyKills: 2, heroDamage: 7, cardsPlayed: 9 },
-        log: ["Kelp Bloom is ready — heal 3, draw 1.", "Grave Bell tolls: Anchor holds Pearl Steps.",
-          "You play Pearl Lancer → Pearl Steps.", "Quest: Hold All Three Lanes 3/3."]
-      });
-    }
-    if (kind === "combat") {
-      const s = priorStage("cover");
-      return retune(s, {
-        top: { turn: 7, phase: "Combat resolves lane by lane", score: 980, selected: -1, mana: 1, maxMana: 8, combo: 3 },
-        player: { hp: 20, armor: 5 }, enemy: { hp: 13, armor: 1 },
-        stats: { playerKills: 5, enemyKills: 4, heroDamage: 21, cardsPlayed: 14 },
-        log: ["Cinder Phoenix strikes the Usurper for 5!", "Thorn Eel trades with Dusk Siren.",
-          "Combo x3: +3 armor to the Heir.", "Ember Vent forecast: foe hero −6."]
-      });
-    }
-    if (kind === "draft") {
-      const s = priorStage("cover");
-      retune(s, {
-        top: { turn: 8, phase: "Choose a relic", score: 1115, selected: -1, mana: 8, maxMana: 8, combo: 0 },
-        player: { hp: 19, armor: 7 }, enemy: { hp: 9, armor: 0 },
-        stats: { playerKills: 6, enemyKills: 4, heroDamage: 27, cardsPlayed: 16 },
-        log: ["Quest complete: Break the Choir — draw 2.", "The court offers a relic: choose 1 of 3.",
-          "Usurper at 9 HP. One more tide."]
-      });
-      s.quests.forEach(function (q, i) { q.done = i < 2; });
-      if (GT.offerReward) GT.offerReward(s);
-      return s;
-    }
-    if (kind === "win") {
-      const s = priorStage("win");
-      // hero damage must cover 36 HP + 2 armor actually dealt
-      s.lanes.forEach(function (lane) { lane.enemy = lane.enemy.slice(0, 1); });
-      s.quests.forEach(function (q, i) { q.done = i < 2; });
-      return retune(s, {
-        top: { turn: 9, phase: "The throne is yours", score: 1480, selected: -1, combo: 3 },
-        player: { hp: 19, armor: 7 }, enemy: { hp: 0, armor: 0 },
-        stats: { playerKills: 7, enemyKills: 4, heroDamage: 38, cardsPlayed: 17 },
-        log: ["Cinder Phoenix strikes the Usurper for 5!", "The Usurper sinks beneath the pearl steps.",
-          "Quest complete: Strike the Usurper.", "The Drowned Court bows to its heir."]
-      });
-    }
-    return priorStage(kind);
-  };
-
-  // ---------- floating combat numbers on the combat stage ----------
-  function floaters() {
-    const lanes = document.querySelectorAll(".lane");
-    const marks = [
-      { lane: 0, text: "−4", cls: "hurt", x: 62, y: 30 },
-      { lane: 1, text: "−3", cls: "hurt", x: 38, y: 42 },
-      { lane: 2, text: "−6", cls: "crit", x: 50, y: 22 },
-      { lane: 0, text: "+3 armor", cls: "buff", x: 50, y: 90 }
-    ];
-    marks.forEach(function (m) {
-      const host = lanes[m.lane];
-      if (!host || host.querySelector('[data-float="' + m.text + '"]')) return;
-      host.classList.add("lane-flash");
-      const el = document.createElement("div");
-      el.dataset.float = m.text;
-      el.className = "float-num " + m.cls;
-      el.textContent = m.text;
-      el.style.left = m.x + "%";
-      el.style.top = m.y + "%";
-      host.appendChild(el);
-    });
-  }
-  const priorRender = GT.render;
-  if (priorRender) {
-    GT.render = function () {
-      const out = priorRender.apply(this, arguments);
-      const shot = new URLSearchParams(location.search).get("shot");
-      if (shot === "combat") { setTimeout(floaters, 30); setInterval(floaters, 450); }
-      return out;
-    };
-  }
-
-  // ---------- route ?shot=mid|combat|draft after boot ----------
-  const wanted = new URLSearchParams(location.search).get("shot");
-  if (wanted === "mid" || wanted === "combat" || wanted === "draft") {
-    let tries = 0;
-    const timer = setInterval(function () {
-      tries++;
-      if (GT.state && GT.render) {
-        clearInterval(timer);
-        GT.state = GT.stageShot(wanted);
-        GT.render();
-      } else if (tries > 60) clearInterval(timer);
-    }, 50);
-  }
 })();
