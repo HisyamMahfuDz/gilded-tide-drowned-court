@@ -81,7 +81,7 @@ GT.render = function () {
         <div class="deck-row"><span>Your deck</span><b>${s.playerDeck.length}</b><span>discard</span><b>${s.playerDiscard.length}</b></div>
         <div class="deck-row"><span>Foe deck</span><b>${s.enemyDeck.length}</b><span>discard</span><b>${s.enemyDiscard.length}</b></div>
         <div class="deck-row"><span>Kills</span><b>${s.stats.playerKills}–${s.stats.enemyKills}</b><span>hero dmg</span><b>${s.stats.heroDamage}</b></div></div>
-      <div class="panel log"><h3>≋ Court log</h3>${s.log.map(m=>`<p>${esc(m)}</p>`).join("")}</div>
+      <div class="panel log"><h3>≋ Court log</h3>${s.log.slice(0,4).map(m=>`<p title="${esc(m)}">${esc(m)}</p>`).join("")}</div>
       <button class="end-turn" data-action="end">END TURN ⏎<small>combat resolves lane by lane</small></button>
     </aside>
   </main>

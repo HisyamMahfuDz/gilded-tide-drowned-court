@@ -63,39 +63,57 @@
     setTimeout(function () { el.remove(); }, 2100 + delayMs);
   }
 
+  // v4 polish (Claude round 3): at most six chips on screen, parked
+  // in lane corners so card names and rules text stay readable.
+  // Hero hits always show; then the biggest unit hits; deaths only
+  // fill leftover slots, as a bare skull at the row edge.
+  const CORNERS = [
+    { x: 13, top: 9, bottom: 91 }, { x: 87, top: 9, bottom: 91 },
+    { x: 13, top: 24, bottom: 76 }, { x: 87, top: 24, bottom: 76 },
+    { x: 50, top: 6, bottom: 94 }, { x: 50, top: 27, bottom: 73 }
+  ];
   function showEvents(events) {
     const lanes = document.querySelectorAll(".lane");
     if (!lanes.length) return;
     const agg = aggregate(events);
-    const perLane = [0, 0, 0];
-    agg.forEach(function (ev, idx) {
+    const heroes = agg.filter(e => e.type === "heroHit");
+    const units = agg.filter(e => e.type !== "heroHit")
+      .sort((a, b) => b.amount - a.amount);
+    const deaths = (events || []).filter(e => e.type === "death");
+    const picked = heroes.concat(units).slice(0, 6);
+    const deathSlots = Math.min(deaths.length, 6 - picked.length);
+    const used = [[], [], []];
+    function place(laneIdx, topRow, centerFirst) {
+      const taken = used[laneIdx];
+      const order = centerFirst ? [4, 5, 0, 1, 2, 3] : [0, 1, 2, 3, 4, 5];
+      for (const i of order) {
+        const key = i + (topRow ? "t" : "b");
+        if (taken.indexOf(key) < 0) {
+          taken.push(key);
+          const c = CORNERS[i];
+          return { x: c.x, y: topRow ? c.top : c.bottom };
+        }
+      }
+      return { x: 50, y: topRow ? 12 : 88 };
+    }
+    picked.forEach(function (ev, idx) {
       const host = lanes[ev.lane];
       if (!host) return;
       host.classList.add("lane-flash");
       setTimeout(function () { host.classList.remove("lane-flash"); }, 1900);
-      const slot = perLane[ev.lane]++;
-      let x = 30 + (slot % 3) * 20;
-      // side = attacker. Player hits land on the enemy row (top),
-      // enemy hits land on the player row (bottom).
-      let y, cls;
-      if (ev.type === "heroHit") {
-        y = ev.side === "player" ? 10 : 92; x = 50;
-        cls = ev.side === "player" ? "crit" : "hurt";
-      } else {
-        y = ev.side === "player" ? 34 : 68;
-        cls = ev.side === "player" ? "crit" : "hurt";
-      }
+      // side = attacker; player hits land on the enemy row (top)
+      const pos = place(ev.lane, ev.side === "player", ev.type === "heroHit");
+      const cls = ev.side === "player" ? "crit" : "hurt";
       const label = ev.type === "heroHit"
         ? "−" + ev.amount + (ev.side === "player" ? " foe hero" : " your hero")
         : "−" + ev.amount;
-      chip(host, label, cls, x, y, idx * 90);
+      chip(host, label, cls, pos.x, pos.y, idx * 90);
     });
-    // deaths get a small sinking marker so kills read at a glance
-    (events || []).filter(e => e.type === "death").forEach(function (ev, idx) {
+    deaths.slice(0, deathSlots).forEach(function (ev, idx) {
       const host = lanes[ev.lane];
       if (!host) return;
-      // ev.side is the attacker: player kills sink on the enemy row (top)
-      chip(host, "☠ " + ev.name, "death", 50, ev.side === "player" ? 20 : 84, 260 + idx * 110);
+      const pos = place(ev.lane, ev.side === "player");
+      chip(host, "☠", "death", pos.x, pos.y, 260 + idx * 110);
     });
   }
   GT.showCombatEvents = showEvents;

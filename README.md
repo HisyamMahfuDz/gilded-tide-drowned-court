@@ -33,14 +33,15 @@ server). No network, no build step, no dependencies.
   `Space` end turn, `H` help, `M` mute, `R` restart, `Esc` pause.
 - `?seed=N` makes the shuffle deterministic. The screenshots above are
   consecutive moments of one real played match (seed 2, Calm Tide):
-  title → turn 4 with The Drowned Queen selected → turn 5 combat with
-  floating damage from the resolved events → the relic draft after
-  the turn-6 victory.
+  title → turn 4 with Gilded Knight selected and lanes lit → turn 6
+  combat with floating damage from the resolved events → the relic
+  draft after the turn-7 victory (score 1080, all three quests done).
 
 ## Systems
 
-- **30 unique cards, 4 factions** (Pearl Court ◉, Kelp Pact ♣, Abyss Choir ☾,
-  Ember Reef ◆), 30-card decks, mana that grows each turn, 7-card hand cap.
+- **30 unique cards in the pool, 4 factions** (Pearl Court ◉, Kelp Pact ♣,
+  Abyss Choir ☾, Ember Reef ◆). Each 30-card deck is drafted from that pool,
+  so a deck can hold duplicates of a card. Mana grows each turn; 7-card hand cap.
 - **3 terrain lanes:** Pearl Steps (+1 HP for Pearl), Kelp Shallows (+1 ATK
   for Kelp), Ember Vent (Pierce for Ember). Two units per lane side.
 - **Keywords:** Guard, Pierce, Surge, Anchor, Mend, Tidecall, Draw, Rally,
@@ -60,7 +61,7 @@ server). No network, no build step, no dependencies.
 - `game/` — the static game (`index.html` + `src/` modules: cards-catalog,
   lane-combat, opponent-ai, relics-and-quests, render-table,
   input-keyboard-mouse, audio-synth, save-progress, main-game,
-  revision-v2/v3 art + combat-feedback layers)
+  revision-v2/v3/v4 art + combat-feedback layers)
 - `screenshots/` — four real renders of the game
 
 Built for the make.fun bounty

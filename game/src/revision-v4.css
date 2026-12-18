@@ -1,0 +1,28 @@
+/* Gilded Tide revision v4 — final polish (Claude round 3).
+   Court log lines ellipsize instead of clipping mid-word, the
+   victory headline stays on one line, damage chips shrink to
+   corner markers that never cover card names, and the selected
+   hand card is unmistakable in a still frame. Chip count and
+   placement are capped in revision-v3.js showEvents. */
+.panel.log p {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.overlay.win .panel-card h2,
+.overlay.loss .panel-card h2 {
+  white-space: nowrap;
+  font-size: clamp(19px, 2.6vw, 27px);
+}
+.float-chip {
+  pointer-events: none;
+  font-size: 19px !important;
+  padding: 0 10px 2px !important;
+  border-width: 1.5px !important;
+}
+.float-chip.death { font-size: 15px !important; }
+.hand-card.selected {
+  outline: 3px solid #ffd98a !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 26px #ffd98a66 !important;
+}
